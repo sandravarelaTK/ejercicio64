@@ -7,6 +7,7 @@ if (!isset($_SESSION['usuario'])) {
 }
 
 include '../db.php';
+verificarPermiso($conn, 'configuracion');
 
 $mensaje = '';
 $error = '';

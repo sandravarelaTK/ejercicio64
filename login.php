@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($usuario !== '' && $password !== '') {
         $usuario_safe = $conn->real_escape_string($usuario);
-        $sql = "SELECT id, nombre, email, password FROM usuarios WHERE LOWER(nombre)=LOWER('$usuario_safe') OR LOWER(email)=LOWER('$usuario_safe') LIMIT 1";
+        $sql = "SELECT id, nombre, email, password, rol FROM usuarios WHERE LOWER(nombre)=LOWER('$usuario_safe') OR LOWER(email)=LOWER('$usuario_safe') LIMIT 1";
         $result = $conn->query($sql);
 
         if ($result && $result->num_rows > 0) {
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (password_verify($password, $row['password'])) {
                 $_SESSION['usuario'] = $row['nombre'];
                 $_SESSION['usuario_id'] = $row['id'];
-                $_SESSION['rol'] = 'admin';
+                $_SESSION['rol'] = $row['rol'];
                 registrarAuditoria($conn, 'Sesión', 'Iniciar sesión', 'Ingreso al sistema');
                 if (wantsJson()) {
                     header('Content-Type: application/json; charset=utf-8');

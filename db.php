@@ -82,6 +82,25 @@ function ensureDatabaseSchema($conn)
         "CREATE TABLE IF NOT EXISTS configuracion (
             clave VARCHAR(100) PRIMARY KEY,
             valor VARCHAR(255) NOT NULL DEFAULT ''
+        )",
+        "CREATE TABLE IF NOT EXISTS roles (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            nombre VARCHAR(50) NOT NULL UNIQUE,
+            descripcion VARCHAR(255) NOT NULL DEFAULT ''
+        )",
+        "CREATE TABLE IF NOT EXISTS modulos (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            clave VARCHAR(50) NOT NULL UNIQUE,
+            nombre VARCHAR(100) NOT NULL,
+            url VARCHAR(255) NOT NULL,
+            orden INT NOT NULL DEFAULT 0,
+            activo TINYINT NOT NULL DEFAULT 1
+        )",
+        "CREATE TABLE IF NOT EXISTS permisos (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            rol VARCHAR(50) NOT NULL,
+            modulo_id INT NOT NULL,
+            UNIQUE KEY rol_modulo (rol, modulo_id)
         )"
     ];
 
@@ -162,6 +181,51 @@ function ensureDatabaseSchema($conn)
         ('nombre_sistema', 'SISTEMA DE GESTIÓN DOCUMENTAL VPS'),
         ('tamano_maximo_mb', '5'),
         ('extensiones_permitidas', 'pdf,doc,docx,xls,xlsx,txt,jpg,png')");
+
+    $conn->query("INSERT IGNORE INTO roles (nombre, descripcion) VALUES
+        ('admin', 'Acceso total al sistema'),
+        ('aprobador', 'Revisa y aprueba documentos'),
+        ('usuario', 'Sube y consulta documentos')");
+
+    $conn->query("INSERT IGNORE INTO modulos (clave, nombre, url, orden) VALUES
+        ('usuarios', 'Gestión de Usuarios', 'documentacion.php?tab=usuarios', 1),
+        ('documental', 'Gestión Documental', 'modulos/gestion_documental.php', 2),
+        ('versiones', 'Control de Versiones', 'modulos/versiones.php', 3),
+        ('aprobaciones', 'Aprobaciones', 'modulos/aprobaciones.php', 4),
+        ('auditoria', 'Auditoría', 'modulos/auditoria.php', 5),
+        ('reportes', 'Reportes', 'modulos/reportes.php', 6),
+        ('configuracion', 'Configuración', 'modulos/configuracion.php', 7),
+        ('permisos', 'Roles y Permisos', 'modulos/permisos.php', 8)");
+
+    $totalPermisos = $conn->query("SELECT COUNT(*) FROM permisos")->fetch_row()[0];
+    if ($totalPermisos == 0) {
+        $conn->query("INSERT INTO permisos (rol, modulo_id) SELECT 'admin', id FROM modulos");
+        $conn->query("INSERT INTO permisos (rol, modulo_id) SELECT 'aprobador', id FROM modulos WHERE clave IN ('documental', 'versiones', 'aprobaciones', 'reportes')");
+        $conn->query("INSERT INTO permisos (rol, modulo_id) SELECT 'usuario', id FROM modulos WHERE clave IN ('documental', 'versiones')");
+    }
+}
+
+function tienePermiso($conn, $clave)
+{
+    $rol = $_SESSION['rol'] ?? '';
+    if ($rol === 'admin') {
+        return true;
+    }
+    $stmt = $conn->prepare("SELECT p.id FROM permisos p INNER JOIN modulos m ON m.id = p.modulo_id WHERE p.rol = ? AND m.clave = ? AND m.activo = 1");
+    $stmt->bind_param('ss', $rol, $clave);
+    $stmt->execute();
+    $existe = $stmt->get_result()->num_rows > 0;
+    $stmt->close();
+    return $existe;
+}
+
+function verificarPermiso($conn, $clave, $rutaDashboard = '../dashboard.php')
+{
+    if (!tienePermiso($conn, $clave)) {
+        $_SESSION['aviso'] = 'No tiene permiso para entrar a ese módulo';
+        header('Location: ' . $rutaDashboard);
+        exit();
+    }
 }
 
 function registrarAuditoria($conn, $modulo, $accion, $detalle)

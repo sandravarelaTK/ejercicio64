@@ -7,6 +7,7 @@ if (!isset($_SESSION['usuario'])) {
 }
 
 include 'db.php';
+verificarPermiso($conn, 'usuarios', 'dashboard.php');
 header('Content-Type: text/html; charset=utf-8');
 ?>
 

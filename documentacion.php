@@ -7,6 +7,7 @@ if (!isset($_SESSION['usuario'])) {
 }
 
 include 'db.php';
+verificarPermiso($conn, 'usuarios', 'dashboard.php');
 
 $activeTab = $_GET['tab'] ?? 'usuarios';
 $editId = isset($_GET['edit']) ? (int)$_GET['edit'] : 0;
@@ -170,7 +171,15 @@ if ($editId > 0) {
                 <input type="text" name="nombre" placeholder="Nombre completo" value="<?php echo htmlspecialchars($editUsuario['nombre']); ?>" required>
                 <input type="email" name="email" placeholder="Correo electrónico" value="<?php echo htmlspecialchars($editUsuario['email']); ?>" required>
                 <input type="password" name="password" placeholder="<?php echo $editId > 0 ? 'Nueva contraseña (opcional)' : 'Contraseña'; ?>" <?php echo $editId > 0 ? '' : 'required'; ?>>
-                <input type="text" name="rol" placeholder="Rol" value="<?php echo htmlspecialchars($editUsuario['rol'] ?? 'usuario'); ?>" required>
+                <select name="rol" required style="flex: 1; min-width: 180px; padding: 12px; margin: 10px 0; border: 3px solid #242323; border-radius: 8px;">
+                    <?php
+                    $listaRoles = $conn->query("SELECT nombre FROM roles ORDER BY nombre");
+                    while ($r = $listaRoles->fetch_assoc()) {
+                        $seleccionado = $r['nombre'] === ($editUsuario['rol'] ?? 'usuario') ? 'selected' : '';
+                        echo '<option value="' . htmlspecialchars($r['nombre']) . '" ' . $seleccionado . '>' . htmlspecialchars($r['nombre']) . '</option>';
+                    }
+                    ?>
+                </select>
             </div>
 
             <button type="submit"><?php echo $editId > 0 ? 'Actualizar usuario' : 'Agregar usuario'; ?></button>

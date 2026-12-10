@@ -7,6 +7,7 @@ if (!isset($_SESSION['usuario'])) {
 }
 
 include '../db.php';
+verificarPermiso($conn, 'reportes');
 
 if (isset($_GET['exportar'])) {
     registrarAuditoria($conn, 'Reportes', 'Exportar', 'Exportó listado de documentos a CSV');

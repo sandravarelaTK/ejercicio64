@@ -8,6 +8,19 @@ if (!isset($_SESSION['usuario'])) {
 
 include 'db.php';
 $nombreSistema = obtenerConfig($conn, 'nombre_sistema', 'SISTEMA DE GESTIÓN DOCUMENTAL VPS');
+
+$rol = $_SESSION['rol'] ?? '';
+if ($rol === 'admin') {
+    $menu = $conn->query("SELECT nombre, url FROM modulos WHERE activo = 1 ORDER BY orden");
+} else {
+    $stmt = $conn->prepare("SELECT m.nombre, m.url FROM modulos m INNER JOIN permisos p ON p.modulo_id = m.id WHERE p.rol = ? AND m.activo = 1 ORDER BY m.orden");
+    $stmt->bind_param('s', $rol);
+    $stmt->execute();
+    $menu = $stmt->get_result();
+}
+
+$aviso = $_SESSION['aviso'] ?? '';
+unset($_SESSION['aviso']);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -42,21 +55,19 @@ $nombreSistema = obtenerConfig($conn, 'nombre_sistema', 'SISTEMA DE GESTIÓN DOC
 
 <div class="container" style="width: 560px; text-align: left;">
     <div class="usuario-sesion">
-        Usuario: <b><?php echo htmlspecialchars($_SESSION['usuario']); ?></b> |
+        Usuario: <b><?php echo htmlspecialchars($_SESSION['usuario']); ?></b> (<?php echo htmlspecialchars($rol); ?>) |
         <a href="logout.php">Cerrar sesión</a>
     </div>
 
     <h1><?php echo htmlspecialchars($nombreSistema); ?></h1>
     <h3>Menú Principal</h3>
 
+    <?php if ($aviso !== '') { ?><p class="error-message"><?php echo $aviso; ?></p><?php } ?>
+
     <div class="menu">
-        <a href="documentacion.php?tab=usuarios"><button>Gestión de Usuarios</button></a>
-        <a href="modulos/gestion_documental.php"><button>Gestión Documental</button></a>
-        <a href="modulos/versiones.php"><button>Control de Versiones</button></a>
-        <a href="modulos/aprobaciones.php"><button>Aprobaciones</button></a>
-        <a href="modulos/auditoria.php"><button>Auditoría</button></a>
-        <a href="modulos/reportes.php"><button>Reportes</button></a>
-        <a href="modulos/configuracion.php"><button>Configuración</button></a>
+        <?php while ($item = $menu->fetch_assoc()) { ?>
+            <a href="<?php echo htmlspecialchars($item['url']); ?>"><button><?php echo htmlspecialchars($item['nombre']); ?></button></a>
+        <?php } ?>
     </div>
 </div>
 

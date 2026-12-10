@@ -7,6 +7,7 @@ if (!isset($_SESSION['usuario'])) {
 }
 
 include '../db.php';
+verificarPermiso($conn, 'auditoria');
 
 $usuario = trim($_GET['usuario'] ?? '');
 $modulo = trim($_GET['modulo'] ?? '');

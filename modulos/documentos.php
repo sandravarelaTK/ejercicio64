@@ -7,6 +7,7 @@ if (!isset($_SESSION['usuario'])) {
 }
 
 include '../db.php';
+verificarPermiso($conn, 'documental');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $cliente = trim($_POST['cliente'] ?? '');
