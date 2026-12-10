@@ -77,6 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bind_param('ssss', $nombre, $email, $hash, $rol);
             $stmt->execute();
             $stmt->close();
+            registrarAuditoria($conn, 'Usuarios', 'Crear', 'Usuario creado: ' . $email);
         }
     }
 
@@ -98,6 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $stmt->execute();
             $stmt->close();
+            registrarAuditoria($conn, 'Usuarios', 'Editar', 'Usuario editado ID ' . $id);
         }
     }
 
@@ -108,6 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bind_param('i', $id);
             $stmt->execute();
             $stmt->close();
+            registrarAuditoria($conn, 'Usuarios', 'Eliminar', 'Usuario eliminado ID ' . $id);
         }
     }
 

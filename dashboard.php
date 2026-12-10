@@ -5,6 +5,9 @@ if (!isset($_SESSION['usuario'])) {
     header("Location: login.php");
     exit();
 }
+
+include 'db.php';
+$nombreSistema = obtenerConfig($conn, 'nombre_sistema', 'SISTEMA DE GESTIÓN DOCUMENTAL VPS');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -13,43 +16,47 @@ if (!isset($_SESSION['usuario'])) {
     <title>Dashboard VPS</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        body {
-            display: block;
-            padding: 30px 20px;
-            background: #f5f5f5;
-        }
-        .dashboard-wrap {
-            max-width: 620px;
-            margin: 80px auto 0;
-            background: #ffffff;
-            border-radius: 12px;
-            padding: 30px 20px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
-        }
-        .dashboard-actions {
+        .menu {
             display: flex;
             flex-wrap: wrap;
-            justify-content: center;
-            gap: 16px;
+            gap: 6px;
         }
-        .dashboard-actions a {
+        .menu a {
             text-decoration: none;
-            width: 220px;
         }
-        .dashboard-actions button {
-            width: 100%;
-            height: 52px;
-            font-size: 15px;
-            margin: 0;
+        .menu button {
+            width: auto;
+            padding: 8px 10px;
+            border: 2px solid #333;
+            border-radius: 0;
+            font-weight: normal;
+            font-size: 12px;
+        }
+        .usuario-sesion {
+            text-align: right;
+            font-size: 13px;
         }
     </style>
 </head>
 <body>
 
-<div class="dashboard-wrap">
-    <div class="dashboard-actions">
-        <a href="documentacion.php?tab=usuarios"><button>Usuarios</button></a>
-        <a href="documentacion.php?tab=archivos"><button>Archivos</button></a>
+<div class="container" style="width: 560px; text-align: left;">
+    <div class="usuario-sesion">
+        Usuario: <b><?php echo htmlspecialchars($_SESSION['usuario']); ?></b> |
+        <a href="logout.php">Cerrar sesión</a>
+    </div>
+
+    <h1><?php echo htmlspecialchars($nombreSistema); ?></h1>
+    <h3>Menú Principal</h3>
+
+    <div class="menu">
+        <a href="documentacion.php?tab=usuarios"><button>Gestión de Usuarios</button></a>
+        <a href="modulos/gestion_documental.php"><button>Gestión Documental</button></a>
+        <a href="modulos/versiones.php"><button>Control de Versiones</button></a>
+        <a href="modulos/aprobaciones.php"><button>Aprobaciones</button></a>
+        <a href="modulos/auditoria.php"><button>Auditoría</button></a>
+        <a href="modulos/reportes.php"><button>Reportes</button></a>
+        <a href="modulos/configuracion.php"><button>Configuración</button></a>
     </div>
 </div>
 

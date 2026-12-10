@@ -41,6 +41,47 @@ function ensureDatabaseSchema($conn)
             archivo_demo VARCHAR(255) NOT NULL DEFAULT '',
             estado VARCHAR(20) NOT NULL DEFAULT 'activo',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )",
+        "CREATE TABLE IF NOT EXISTS documentos (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            nombre VARCHAR(200) NOT NULL,
+            tipo VARCHAR(50) NOT NULL DEFAULT '',
+            categoria VARCHAR(100) NOT NULL DEFAULT '',
+            descripcion TEXT,
+            archivo VARCHAR(255) NOT NULL DEFAULT '',
+            version_actual INT NOT NULL DEFAULT 1,
+            estado VARCHAR(20) NOT NULL DEFAULT 'pendiente',
+            usuario VARCHAR(100) NOT NULL DEFAULT '',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )",
+        "CREATE TABLE IF NOT EXISTS versiones (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            documento_id INT NOT NULL,
+            version INT NOT NULL,
+            archivo VARCHAR(255) NOT NULL DEFAULT '',
+            comentario TEXT,
+            usuario VARCHAR(100) NOT NULL DEFAULT '',
+            fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )",
+        "CREATE TABLE IF NOT EXISTS aprobaciones (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            documento_id INT NOT NULL,
+            decision VARCHAR(20) NOT NULL,
+            comentario TEXT,
+            usuario VARCHAR(100) NOT NULL DEFAULT '',
+            fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )",
+        "CREATE TABLE IF NOT EXISTS auditoria (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            usuario VARCHAR(100) NOT NULL DEFAULT '',
+            modulo VARCHAR(100) NOT NULL DEFAULT '',
+            accion VARCHAR(100) NOT NULL DEFAULT '',
+            detalle TEXT,
+            fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )",
+        "CREATE TABLE IF NOT EXISTS configuracion (
+            clave VARCHAR(100) PRIMARY KEY,
+            valor VARCHAR(255) NOT NULL DEFAULT ''
         )"
     ];
 
@@ -116,6 +157,31 @@ function ensureDatabaseSchema($conn)
         $stmt->execute();
         $stmt->close();
     }
+
+    $conn->query("INSERT IGNORE INTO configuracion (clave, valor) VALUES
+        ('nombre_sistema', 'SISTEMA DE GESTIÓN DOCUMENTAL VPS'),
+        ('tamano_maximo_mb', '5'),
+        ('extensiones_permitidas', 'pdf,doc,docx,xls,xlsx,txt,jpg,png')");
+}
+
+function registrarAuditoria($conn, $modulo, $accion, $detalle)
+{
+    $usuario = $_SESSION['usuario'] ?? 'sistema';
+    $stmt = $conn->prepare("INSERT INTO auditoria (usuario, modulo, accion, detalle) VALUES (?, ?, ?, ?)");
+    $stmt->bind_param('ssss', $usuario, $modulo, $accion, $detalle);
+    $stmt->execute();
+    $stmt->close();
+}
+
+function obtenerConfig($conn, $clave, $defecto = '')
+{
+    $stmt = $conn->prepare("SELECT valor FROM configuracion WHERE clave = ?");
+    $stmt->bind_param('s', $clave);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    $fila = $res->fetch_assoc();
+    $stmt->close();
+    return $fila ? $fila['valor'] : $defecto;
 }
 
 

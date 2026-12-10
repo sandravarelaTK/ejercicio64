@@ -31,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['usuario'] = $row['nombre'];
                 $_SESSION['usuario_id'] = $row['id'];
                 $_SESSION['rol'] = 'admin';
+                registrarAuditoria($conn, 'Sesión', 'Iniciar sesión', 'Ingreso al sistema');
                 if (wantsJson()) {
                     header('Content-Type: application/json; charset=utf-8');
                     echo json_encode(['success' => true, 'message' => 'Login exitoso']);
