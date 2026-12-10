@@ -48,6 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo json_encode(['success' => false, 'message' => 'Usuario o contraseña incorrectos']);
         exit();
     }
+
+    $errorLogin = 'Usuario o contraseña incorrectos';
 }
 
 if (!wantsJson()) {
@@ -65,6 +67,8 @@ if (!wantsJson()) {
 
 <div class="container">
     <h2>INICIO DE SESIÓN</h2>
+
+    <?php if (isset($errorLogin)) { ?><p class="error-message"><?php echo $errorLogin; ?></p><?php } ?>
 
     <form method="POST">
         <input type="text" name="usuario" placeholder="Usuario o correo" required>
